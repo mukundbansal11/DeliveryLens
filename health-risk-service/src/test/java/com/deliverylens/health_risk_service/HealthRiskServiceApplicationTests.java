@@ -1,0 +1,13 @@
+package com.deliverylens.health_risk_service;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class HealthRiskServiceApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}

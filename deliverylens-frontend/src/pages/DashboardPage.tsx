@@ -2,10 +2,13 @@ import {
   Box,
   Button,
   Card,
+  CardActionArea,
   CardContent,
+  Grid,
   Typography,
 } from "@mui/material";
 import {
+  FolderOpenRounded,
   LogoutRounded,
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
@@ -157,6 +160,45 @@ const DashboardPage = () => {
           </Box>
         </CardContent>
       </Card>
+
+      <Box sx={{ maxWidth: 1100, mx: "auto", mt: 3 }}>
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Card
+              elevation={0}
+              sx={{ borderRadius: 4, border: "1px solid #E6EAF0" }}
+            >
+              <CardActionArea
+                onClick={() => navigate("/projects")}
+                sx={{ p: 1 }}
+              >
+                <CardContent
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 2,
+                  }}
+                >
+                  <FolderOpenRounded
+                    sx={{ fontSize: 32, color: "primary.main" }}
+                  />
+                  <Box>
+                    <Typography fontWeight={800}>Projects</Typography>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      Manage projects, tasks, milestones,
+                      dependencies, blockers and the critical
+                      path.
+                    </Typography>
+                  </Box>
+                </CardContent>
+              </CardActionArea>
+            </Card>
+          </Grid>
+        </Grid>
+      </Box>
     </Box>
   );
 };

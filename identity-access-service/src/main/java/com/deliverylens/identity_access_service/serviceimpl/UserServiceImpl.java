@@ -37,10 +37,13 @@ public class UserServiceImpl implements UserService {
 
         User user = UserMapper.toEntity(requestDto);
 
-//        user.setPassword(requestDto.getPassword());
         user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
 
-        user.setRole(Role.TEAM_MEMBER);
+        if (requestDto.getRole() != null) {
+            user.setRole(requestDto.getRole());
+        } else {
+            user.setRole(Role.TEAM_MEMBER); // Fallback only if null
+        }
 
         User savedUser = userRepository.save(user);
 

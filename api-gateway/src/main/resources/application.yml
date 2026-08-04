@@ -4,22 +4,46 @@ server:
 spring:
   application:
     name: api-gateway
+
   cloud:
     gateway:
       server:
         webmvc:
           routes:
+
             - id: identity-access-service
-              uri: http://localhost:8081
+              uri: lb://IDENTITY-ACCESS-SERVICE
               predicates:
                 - Path=/api/auth/**
 
             - id: project-task-service
-              uri: http://localhost:8082
+              uri: lb://PROJECT-TASK-SERVICE
               predicates:
                 - Path=/api/projects/**,/api/tasks/**,/api/task-dependencies/**,/api/blockers/**
 
             - id: impact-analysis-service
-              uri: http://localhost:8083
+              uri: lb://IMPACT-ANALYSIS-SERVICE
               predicates:
                 - Path=/api/delay-impacts/**,/api/change-requests/**
+
+            - id: health-risk-service
+              uri: lb://HEALTH-RISK-SERVICE
+              predicates:
+                - Path=/api/health-risks/**
+
+            - id: ai-insight-service
+              uri: lb://AI-INSIGHT-SERVICE
+              predicates:
+                - Path=/api/ai-insights/**
+
+            - id: notification-service
+              uri: lb://NOTIFICATION-SERVICE
+              predicates:
+                - Path=/api/notifications/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true

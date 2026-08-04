@@ -4,7 +4,6 @@ import com.deliverylens.identity_access_service.dto.RegisterRequestDto;
 import com.deliverylens.identity_access_service.dto.UserResponseDto;
 import com.deliverylens.identity_access_service.entity.User;
 
-
 public class UserMapper {
 
     public static User toEntity(RegisterRequestDto requestDto){
@@ -13,6 +12,7 @@ public class UserMapper {
                 .firstName(requestDto.getFirstName())
                 .lastName(requestDto.getLastName())
                 .email(requestDto.getEmail())
+                .role(requestDto.getRole()) // 👈 Ye line miss ho gayi thi!
                 .build();
     }
 
