@@ -16,4 +16,11 @@ public interface BlockerRepository extends JpaRepository<Blocker, Long> {
             Long projectId,
             BlockerStatus status
     );
+
+    boolean existsByTaskId(Long taskId);
+
+    boolean existsByTaskIdAndStatus(
+            Long taskId,
+            BlockerStatus status
+    );
 }

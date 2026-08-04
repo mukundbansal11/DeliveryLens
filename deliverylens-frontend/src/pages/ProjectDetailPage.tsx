@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
 import {
   Alert,
   Box,
@@ -12,11 +13,17 @@ import {
   Tabs,
   Typography,
 } from "@mui/material";
+
 import { ArrowBackRounded } from "@mui/icons-material";
+
 import type { Project } from "../types/projectTaskTypes";
 import { getProjectById } from "../services/projectService";
 import { extractErrorMessage } from "../api/apiError";
-import { priorityColor, projectStatusColor } from "../components/project-detail/statusColors";
+import {
+  priorityColor,
+  projectStatusColor,
+} from "../components/project-detail/statusColors";
+
 import TasksTab from "../components/project-detail/TasksTab";
 import MilestonesTab from "../components/project-detail/MilestonesTab";
 import DependenciesTab from "../components/project-detail/DependenciesTab";
@@ -25,15 +32,25 @@ import CriticalPathTab from "../components/project-detail/CriticalPathTab";
 import DelayImpactTab from "../components/project-detail/DelayImpactTab";
 import ChangeRequestsTab from "../components/project-detail/ChangeRequestsTab";
 
+import { getLoggedInUserRole } from "../utils/roleUtils";
+
 const ProjectDetailPage = () => {
   const { projectId } = useParams();
   const navigate = useNavigate();
   const id = Number(projectId);
+  const role = getLoggedInUserRole();
 
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-  const [activeTab, setActiveTab] = useState(0);
+  const [activeTab, setActiveTab] = useState("tasks");
+
+  const canViewCriticalPath =
+    role === "PROJECT_MANAGER" || role === "TEAM_LEAD";
+  const canAnalyzeDelay =
+    role === "PROJECT_MANAGER" || role === "TEAM_LEAD";
+  const canViewChangeRequests =
+    role === "PROJECT_MANAGER" || role === "TEAM_LEAD";
 
   useEffect(() => {
     const load = async () => {
@@ -44,7 +61,9 @@ const ProjectDetailPage = () => {
         const data = await getProjectById(id);
         setProject(data);
       } catch (error) {
-        setErrorMessage(extractErrorMessage(error, "Could not load this project."));
+        setErrorMessage(
+          extractErrorMessage(error, "Could not load this project.")
+        );
       } finally {
         setLoading(false);
       }
@@ -60,30 +79,72 @@ const ProjectDetailPage = () => {
       sx={{
         minHeight: "100vh",
         p: { xs: 2, sm: 4 },
-        background: "linear-gradient(145deg, #F5F7FB 0%, #EEF2FF 100%)",
+        backgroundColor: "#F8F9FA",
       }}
     >
       <Box sx={{ maxWidth: 1200, mx: "auto" }}>
-        <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 3 }}>
-          <IconButton onClick={() => navigate("/projects")}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1.5}
+          sx={{ mb: 3 }}
+        >
+          <IconButton
+            onClick={() => navigate("/projects")}
+            sx={{
+              backgroundColor: "#FFFFFF",
+              border: "1px solid #E5E7EB",
+              borderRadius: "50%",
+              color: "#0F2922",
+              "&:hover": {
+                backgroundColor: "#F3F4F6",
+              },
+            }}
+          >
             <ArrowBackRounded />
           </IconButton>
-          <Typography variant="h5" fontWeight={800}>
+
+          <Typography
+            variant="h4"
+            fontWeight={800}
+            sx={{
+              color: "#0F2922",
+              fontFamily: "'Serif', 'Georgia', sans-serif",
+            }}
+          >
             {project ? project.projectName : "Project"}
           </Typography>
         </Stack>
 
-        {errorMessage && <Alert severity="error">{errorMessage}</Alert>}
+        {errorMessage && (
+          <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
+            {errorMessage}
+          </Alert>
+        )}
 
         {loading ? (
-          <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-            <CircularProgress />
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              py: 8,
+            }}
+          >
+            <CircularProgress sx={{ color: "#0F2922" }} />
           </Box>
         ) : project ? (
           <>
+            {/* Project Summary Header Card */}
             <Card
               elevation={0}
-              sx={{ border: "1px solid #E6EAF0", borderRadius: 4, p: 3, mb: 3 }}
+              sx={{
+                border: "1px solid #E5E7EB",
+                borderRadius: "20px",
+                p: 3,
+                mb: 3,
+                backgroundColor: "#FFFFFF",
+                boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.02)",
+              }}
             >
               <Stack
                 direction={{ xs: "column", sm: "row" }}
@@ -92,11 +153,18 @@ const ProjectDetailPage = () => {
                 spacing={2}
               >
                 <Box>
-                  <Typography color="text.secondary" sx={{ mb: 1 }}>
+                  <Typography
+                    variant="body1"
+                    sx={{ mb: 1, color: "#4B5563", fontWeight: 500 }}
+                  >
                     {project.description || "No description provided."}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {project.startDate} → {project.plannedEndDate}
+
+                  <Typography
+                    variant="body2"
+                    sx={{ color: "#6B7280", fontWeight: 500 }}
+                  >
+                    📅 {project.startDate} {" → "} {project.plannedEndDate}
                   </Typography>
                 </Box>
 
@@ -104,38 +172,88 @@ const ProjectDetailPage = () => {
                   <Chip
                     label={project.status.replaceAll("_", " ")}
                     color={projectStatusColor[project.status]}
+                    sx={{ fontWeight: 600, textTransform: "uppercase" }}
                   />
+
                   <Chip
                     label={project.priority}
                     color={priorityColor[project.priority]}
+                    sx={{ fontWeight: 600, textTransform: "uppercase" }}
                   />
                 </Stack>
               </Stack>
             </Card>
 
-            <Card elevation={0} sx={{ border: "1px solid #E6EAF0", borderRadius: 4 }}>
+            {/* Tabs & Content Container */}
+            <Card
+              elevation={0}
+              sx={{
+                border: "1px solid #E5E7EB",
+                borderRadius: "20px",
+                backgroundColor: "#FFFFFF",
+                boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.02)",
+                overflow: "hidden",
+              }}
+            >
               <Tabs
                 value={activeTab}
-                onChange={(_e, value) => setActiveTab(value)}
-                sx={{ px: 2, borderBottom: "1px solid #E6EAF0" }}
+                onChange={(_event, value) => setActiveTab(value)}
+                variant="scrollable"
+                scrollButtons="auto"
+                sx={{
+                  px: 2,
+                  pt: 1,
+                  borderBottom: "1px solid #E5E7EB",
+                  "& .MuiTabs-indicator": {
+                    backgroundColor: "#0F2922",
+                    height: "3px",
+                    borderRadius: "3px 3px 0 0",
+                  },
+                  "& .MuiTab-root": {
+                    textTransform: "none",
+                    fontWeight: 600,
+                    fontSize: "0.95rem",
+                    color: "#6B7280",
+                    "&.Mui-selected": {
+                      color: "#0F2922",
+                    },
+                  },
+                }}
               >
-                <Tab label="Tasks" />
-                <Tab label="Milestones" />
-                <Tab label="Dependencies" />
-                <Tab label="Blockers" />
-                <Tab label="Critical Path" />
-                <Tab label="Delay Impact" />
-                <Tab label="Change Requests" />
+                <Tab value="tasks" label="Tasks" />
+                <Tab value="milestones" label="Milestones" />
+                <Tab value="dependencies" label="Dependencies" />
+                <Tab value="blockers" label="Blockers" />
+
+                {canViewCriticalPath && (
+                  <Tab value="critical-path" label="Critical Path" />
+                )}
+
+                {canAnalyzeDelay && (
+                  <Tab value="delay-impact" label="Delay Impact" />
+                )}
+
+                {canViewChangeRequests && (
+                  <Tab value="change-requests" label="Change Requests" />
+                )}
               </Tabs>
 
               <Box sx={{ p: 3 }}>
-                {activeTab === 0 && <TasksTab projectId={id} />}
-                {activeTab === 1 && <MilestonesTab projectId={id} />}
-                {activeTab === 2 && <DependenciesTab projectId={id} />}
-                {activeTab === 3 && <BlockersTab projectId={id} />}
-                {activeTab === 4 && <CriticalPathTab projectId={id} />}
-                {activeTab === 5 && <DelayImpactTab projectId={id} />}
-                {activeTab === 6 && <ChangeRequestsTab projectId={id} />}
+                {activeTab === "tasks" && <TasksTab projectId={id} />}
+                {activeTab === "milestones" && <MilestonesTab projectId={id} />}
+                {activeTab === "dependencies" && (
+                  <DependenciesTab projectId={id} />
+                )}
+                {activeTab === "blockers" && <BlockersTab projectId={id} />}
+                {activeTab === "critical-path" && canViewCriticalPath && (
+                  <CriticalPathTab projectId={id} />
+                )}
+                {activeTab === "delay-impact" && canAnalyzeDelay && (
+                  <DelayImpactTab projectId={id} />
+                )}
+                {activeTab === "change-requests" && canViewChangeRequests && (
+                  <ChangeRequestsTab projectId={id} />
+                )}
               </Box>
             </Card>
           </>

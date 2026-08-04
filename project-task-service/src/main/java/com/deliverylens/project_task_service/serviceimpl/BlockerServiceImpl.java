@@ -120,4 +120,18 @@ public class BlockerServiceImpl implements BlockerService {
                         SEVERITY_RANK.getOrDefault(dto.getSeverity(), 4)
                 );
     }
+
+    @Override
+    public void deleteBlocker(Long id) {
+
+        Blocker blocker = blockerRepository
+                .findById(id)
+                .orElseThrow(() ->
+                        new BlockerNotFoundException(
+                                "Blocker not found with ID: " + id
+                        )
+                );
+
+        blockerRepository.delete(blocker);
+    }
 }

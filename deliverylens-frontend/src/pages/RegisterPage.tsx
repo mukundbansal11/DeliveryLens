@@ -75,7 +75,7 @@ const RegisterPage = () => {
 
       await registerUser({ firstName, lastName, email, password, role });
 
-      navigate("/");
+      navigate("/login");
     } catch (error) {
       if (error instanceof Error) {
         setErrorMessage(error.message);
@@ -248,7 +248,6 @@ const RegisterPage = () => {
           px: { xs: 2.5, sm: 4 }, 
           py: 4,
           overflowY: "auto",
-          // Hide scrollbar styles for Right Panel
           scrollbarWidth: "none",
           "&::-webkit-scrollbar": { display: "none" },
         }}
@@ -416,7 +415,7 @@ const RegisterPage = () => {
             Already have an account?{" "}
             <Link
               component={RouterLink}
-              to="/"
+              to="/login"
               underline="hover"
               sx={{ fontWeight: 600, color: tokens.accent, "&:hover": { color: tokens.accentHover } }}
             >

@@ -14,6 +14,7 @@ import com.deliverylens.identity_access_service.security.JwtService;
 import com.deliverylens.identity_access_service.service.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -69,5 +70,24 @@ public class UserServiceImpl implements UserService {
                 .tokenType("Bearer")
                 .user(UserMapper.toResponseDto(user))
                 .build();
+    }
+
+    @Override
+    public List<UserResponseDto> getAllUsers() {
+
+        return userRepository
+                .findAll()
+                .stream()
+                .map(user -> UserResponseDto
+                        .builder()
+                        .id(user.getId())
+                        .firstName(user.getFirstName())
+                        .lastName(user.getLastName())
+                        .email(user.getEmail())
+                        .role(user.getRole())
+                        .createdAt(user.getCreatedAt())
+                        .build()
+                )
+                .toList();
     }
 }

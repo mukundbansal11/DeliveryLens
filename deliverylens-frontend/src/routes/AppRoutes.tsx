@@ -15,6 +15,7 @@ import HealthRiskPage from "../pages/HealthRiskPage";
 import ProtectedRoute from "./ProtectedRoute";
 import AiInsightPage from "../pages/AiInsightPage";
 import NotificationsPage from "../pages/NotificationsPage";
+import MyWorkPage from "../pages/MyWorkPage";
 
 const AppRoutes = () => {
   return (
@@ -64,6 +65,15 @@ const AppRoutes = () => {
               </AppLayout>
             }
           />
+
+          <Route
+  path="/my-work"
+  element={
+    <AppLayout>
+      <MyWorkPage />
+    </AppLayout>
+  }
+/>
 
           <Route
             path="/health-risks"

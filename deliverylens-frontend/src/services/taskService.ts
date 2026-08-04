@@ -33,3 +33,13 @@ export const updateTask = async (
 export const deleteTask = async (id: number): Promise<void> => {
   await apiClient.delete(`${BASE_URL}/${id}`);
 };
+
+export const getTasksByAssigneeId = async (
+  assigneeId: number
+): Promise<Task[]> => {
+  const response = await apiClient.get<Task[]>(
+    `${BASE_URL}/assignee/${assigneeId}`
+  );
+
+  return response.data;
+};

@@ -19,4 +19,6 @@ public interface BlockerService {
     List<BlockerResponseDto> getBlockersByProjectId(Long projectId);
 
     List<BlockerResponseDto> getAgingBlockersByProjectId(Long projectId);
+
+    void deleteBlocker(Long id);
 }

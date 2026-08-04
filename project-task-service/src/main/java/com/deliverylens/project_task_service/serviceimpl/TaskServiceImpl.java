@@ -5,6 +5,7 @@ import com.deliverylens.project_task_service.dto.TaskResponseDto;
 import com.deliverylens.project_task_service.entity.Project;
 import com.deliverylens.project_task_service.entity.Task;
 import com.deliverylens.project_task_service.mapper.TaskMapper;
+import com.deliverylens.project_task_service.repository.BlockerRepository;
 import com.deliverylens.project_task_service.repository.ProjectRepository;
 import com.deliverylens.project_task_service.repository.TaskRepository;
 import com.deliverylens.project_task_service.service.TaskService;
@@ -14,6 +15,10 @@ import java.time.LocalDate;
 import java.util.List;
 import com.deliverylens.project_task_service.exception.ProjectNotFoundException;
 import com.deliverylens.project_task_service.exception.TaskNotFoundException;
+import com.deliverylens.project_task_service.repository.TaskDependencyRepository;
+import com.deliverylens.project_task_service.entity.BlockerStatus;
+import com.deliverylens.project_task_service.client.NotificationClient;
+import com.deliverylens.project_task_service.dto.CreateNotificationRequestDto;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +27,13 @@ public class TaskServiceImpl implements TaskService {
     private final TaskRepository taskRepository;
 
     private final ProjectRepository projectRepository;
+
+    private final BlockerRepository blockerRepository;
+
+    private final TaskDependencyRepository taskDependencyRepository;
+
+    private final NotificationClient notificationClient;
+
 
     @Override
     public TaskResponseDto createTask(
@@ -53,6 +65,23 @@ public class TaskServiceImpl implements TaskService {
 
         Task savedTask =
                 taskRepository.save(task);
+
+        CreateNotificationRequestDto
+                notificationRequestDto =
+                new CreateNotificationRequestDto();
+
+        notificationRequestDto.setUserId(
+                savedTask.getAssigneeId()
+        );
+
+        notificationRequestDto.setMessage(
+                "You have been assigned a new task: "
+                        + savedTask.getTaskName()
+        );
+
+        notificationClient.createNotification(
+                notificationRequestDto
+        );
 
         return TaskMapper.toResponseDto(
                 savedTask
@@ -183,9 +212,7 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public void deleteTask(
-            Long id
-    ) {
+    public void deleteTask(Long id) {
 
         Task task = taskRepository
                 .findById(id)
@@ -194,6 +221,29 @@ public class TaskServiceImpl implements TaskService {
                                 "Task not found with ID: " + id
                         )
                 );
+
+        if (blockerRepository.existsByTaskId(id)) {
+
+            throw new IllegalStateException(
+                    "Task cannot be deleted because blocker history is linked to it."
+            );
+        }
+
+        boolean hasDependencies =
+                !taskDependencyRepository
+                        .findBySourceTaskId(id)
+                        .isEmpty()
+                        ||
+                        !taskDependencyRepository
+                                .findByDependentTaskId(id)
+                                .isEmpty();
+
+        if (hasDependencies) {
+
+            throw new IllegalStateException(
+                    "Task cannot be deleted because task dependencies are linked to it."
+            );
+        }
 
         taskRepository.delete(task);
     }

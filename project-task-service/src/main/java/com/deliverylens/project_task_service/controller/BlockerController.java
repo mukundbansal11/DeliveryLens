@@ -70,4 +70,15 @@ public class BlockerController {
                 blockerService.getAgingBlockersByProjectId(projectId)
         );
     }
+
+    @DeleteMapping("/api/blockers/{id}")
+    public ResponseEntity<Void> deleteBlocker(
+            @PathVariable Long id
+    ) {
+        blockerService.deleteBlocker(id);
+
+        return ResponseEntity
+                .noContent()
+                .build();
+    }
 }

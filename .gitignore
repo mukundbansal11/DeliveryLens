@@ -1,0 +1,14 @@
+# Node Dependencies
+node_modules/
+deliverylens-frontend/node_modules/
+
+# Build outputs & IDE
+dist/
+build/
+target/
+.idea/
+.vscode/
+*.jar
+
+# Environment Variables
+.env

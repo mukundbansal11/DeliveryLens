@@ -1,9 +1,13 @@
 package com.deliverylens.impact_analysis_service.serviceimpl;
 
+import com.deliverylens.impact_analysis_service.client.NotificationClient;
+import com.deliverylens.impact_analysis_service.client.ProjectTaskClient;
 import com.deliverylens.impact_analysis_service.dto.AssessChangeRequestDto;
 import com.deliverylens.impact_analysis_service.dto.ChangeRequestDecisionDto;
 import com.deliverylens.impact_analysis_service.dto.ChangeRequestResponseDto;
 import com.deliverylens.impact_analysis_service.dto.CreateChangeRequestDto;
+import com.deliverylens.impact_analysis_service.dto.client.CreateNotificationRequestDto;
+import com.deliverylens.impact_analysis_service.dto.client.ProjectResponseDto;
 import com.deliverylens.impact_analysis_service.entity.ChangeRequest;
 import com.deliverylens.impact_analysis_service.entity.ChangeRequestStatus;
 import com.deliverylens.impact_analysis_service.exception.ChangeRequestNotFoundException;
@@ -27,6 +31,12 @@ public class ChangeRequestServiceImpl
 
     private final ChangeRequestMapper
             changeRequestMapper;
+
+    private final ProjectTaskClient
+            projectTaskClient;
+
+    private final NotificationClient
+            notificationClient;
 
     @Override
     public ChangeRequestResponseDto
@@ -148,6 +158,35 @@ public class ChangeRequestServiceImpl
                 changeRequestRepository
                         .save(changeRequest);
 
+        ProjectResponseDto project =
+                projectTaskClient
+                        .getProjectById(
+                                updatedChangeRequest
+                                        .getProjectId()
+                        );
+
+        CreateNotificationRequestDto
+                notificationRequestDto =
+                new CreateNotificationRequestDto();
+
+        notificationRequestDto.setUserId(
+                project
+                        .getProjectManagerId()
+        );
+
+        notificationRequestDto.setMessage(
+                "Change request \""
+                        + updatedChangeRequest
+                        .getTitle()
+                        + "\" has been assessed and is ready "
+                        + "for your decision."
+        );
+
+        notificationClient
+                .createNotification(
+                        notificationRequestDto
+                );
+
         return changeRequestMapper
                 .toResponseDto(
                         updatedChangeRequest
@@ -247,6 +286,12 @@ public class ChangeRequestServiceImpl
     ) {
 
         return Boolean.TRUE.equals(
-                requestDto.getCriticalPathAffected()) || requestDto.getEstimatedScheduleImpactDays() >= 5;
+                requestDto
+                        .getCriticalPathAffected()
+        )
+                ||
+                requestDto
+                        .getEstimatedScheduleImpactDays()
+                        >= 5;
     }
 }

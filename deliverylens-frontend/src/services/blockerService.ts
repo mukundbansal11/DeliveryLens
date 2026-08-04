@@ -48,3 +48,12 @@ export const getAgingBlockersByProjectId = async (
   );
   return response.data;
 };
+
+
+export const deleteBlocker = async (
+  blockerId: number
+): Promise<void> => {
+  await apiClient.delete(
+    `/api/blockers/${blockerId}`
+  );
+};

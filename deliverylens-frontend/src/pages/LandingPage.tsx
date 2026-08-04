@@ -2,17 +2,6 @@ import React from "react";
 import { Box, Button, Container, Grid, Stack, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 
-/**
- * Fonts used: Fraunces (display/serif), Inter (body), IBM Plex Mono (data/labels).
- * Add this to your public/index.html <head> if not already present:
- *
- * <link rel="preconnect" href="https://fonts.googleapis.com" />
- * <link
- *   href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
- *   rel="stylesheet"
- * />
- */
-
 const tokens = {
   bg: "#FBFBF9",
   bgAlt: "#F5F5F2",
@@ -173,15 +162,13 @@ export const LandingPage: React.FC = () => {
               </Box>
             </Box>
 
+            {/* ✅ Sirf 2 buttons: Architecture aur Features */}
             <Stack direction="row" spacing={4.5} sx={{ display: { xs: "none", md: "flex" } }}>
               <Typography component="a" href="#registry" sx={{ color: tokens.inkSoft, textDecoration: "none", fontSize: 13.5, "&:hover": { color: tokens.ink } }}>
                 Architecture
               </Typography>
               <Typography component="a" href="#features" sx={{ color: tokens.inkSoft, textDecoration: "none", fontSize: 13.5, "&:hover": { color: tokens.ink } }}>
                 Features
-              </Typography>
-              <Typography component="a" href="#insight" sx={{ color: tokens.inkSoft, textDecoration: "none", fontSize: 13.5, "&:hover": { color: tokens.ink } }}>
-                AI insight
               </Typography>
             </Stack>
 
@@ -290,17 +277,18 @@ export const LandingPage: React.FC = () => {
               </Button>
             </Stack>
 
+            {/* ✅ Genuine, practical metrics (No fake latency/hop metrics) */}
             <Stack direction="row" sx={{ borderTop: `1px solid ${tokens.border}` }}>
               {[
-                { val: "<1.2s", label: "risk score refresh" },
-                { val: "6", label: "decoupled services" },
-                { val: "3-hop", label: "dependency tracing" },
+                { val: "JWT-Auth", label: "RBAC access control" },
+                { val: "0-Sugarcoat", label: "pure signal health" },
+                { val: "3 Roles", label: "tailored dashboards" },
               ].map((r, i) => (
                 <Box key={i} sx={{ flex: 1, pt: 2.25, borderRight: i < 2 ? `1px solid ${tokens.border}` : "none" }}>
-                  <Typography sx={{ fontFamily: tokens.fMono, fontSize: 19, fontWeight: 500, color: tokens.accent }}>
+                  <Typography sx={{ fontFamily: tokens.fMono, fontSize: 17, fontWeight: 500, color: tokens.accent }}>
                     {r.val}
                   </Typography>
-                  <Typography sx={{ fontFamily: tokens.fMono, fontSize: 11.5, color: tokens.inkMuted, mt: 0.5 }}>
+                  <Typography sx={{ fontFamily: tokens.fMono, fontSize: 11, color: tokens.inkMuted, mt: 0.5 }}>
                     {r.label}
                   </Typography>
                 </Box>

@@ -21,29 +21,54 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { AddRounded, ArrowForwardRounded, DeleteRounded } from "@mui/icons-material";
-import type { Task, TaskDependency } from "../../types/projectTaskTypes";
+
+import {
+  AddRounded,
+  ArrowForwardRounded,
+  DeleteRounded,
+} from "@mui/icons-material";
+
+import type {
+  Task,
+  TaskDependency,
+} from "../../types/projectTaskTypes";
+
 import {
   createDependency,
   deleteDependency,
   getDependenciesByProjectId,
 } from "../../services/dependencyService";
+
 import { getTasksByProjectId } from "../../services/taskService";
 import { extractErrorMessage } from "../../api/apiError";
+import { hasRole } from "../../utils/roleUtils";
 
 interface Props {
   projectId: number;
 }
 
 const DependenciesTab = ({ projectId }: Props) => {
-  const [dependencies, setDependencies] = useState<TaskDependency[]>([]);
+  const canManageDependencies = hasRole([
+    "PROJECT_MANAGER",
+    "TEAM_LEAD",
+  ]);
+
+  const [dependencies, setDependencies] = useState<
+    TaskDependency[]
+  >([]);
+
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [sourceTaskId, setSourceTaskId] = useState<number | "">("");
-  const [dependentTaskId, setDependentTaskId] = useState<number | "">("");
+
+  const [sourceTaskId, setSourceTaskId] =
+    useState<number | "">("");
+
+  const [dependentTaskId, setDependentTaskId] =
+    useState<number | "">("");
+
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -52,14 +77,21 @@ const DependenciesTab = ({ projectId }: Props) => {
     setErrorMessage("");
 
     try {
-      const [dependenciesData, tasksData] = await Promise.all([
-        getDependenciesByProjectId(projectId),
-        getTasksByProjectId(projectId),
-      ]);
-      setDependencies(dependenciesData);
-      setTasks(tasksData);
+      const [dependencyData, taskData] =
+        await Promise.all([
+          getDependenciesByProjectId(projectId),
+          getTasksByProjectId(projectId),
+        ]);
+
+      setDependencies(dependencyData);
+      setTasks(taskData);
     } catch (error) {
-      setErrorMessage(extractErrorMessage(error, "Could not load dependencies."));
+      setErrorMessage(
+        extractErrorMessage(
+          error,
+          "Could not load dependencies."
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -67,7 +99,6 @@ const DependenciesTab = ({ projectId }: Props) => {
 
   useEffect(() => {
     loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
   const openCreateDialog = () => {
@@ -86,7 +117,9 @@ const DependenciesTab = ({ projectId }: Props) => {
     }
 
     if (sourceTaskId === dependentTaskId) {
-      setFormError("A task cannot depend on itself.");
+      setFormError(
+        "A task cannot depend on itself."
+      );
       return;
     }
 
@@ -95,132 +128,301 @@ const DependenciesTab = ({ projectId }: Props) => {
     try {
       await createDependency({
         sourceTaskId: Number(sourceTaskId),
-        dependentTaskId: Number(dependentTaskId),
+        dependentTaskId: Number(
+          dependentTaskId
+        ),
         dependencyType: "FINISH_TO_START",
       });
+
       setDialogOpen(false);
       loadData();
     } catch (error) {
       setFormError(
-        extractErrorMessage(error, "Could not create this dependency.")
+        extractErrorMessage(
+          error,
+          "Could not create this dependency."
+        )
       );
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (dependencyId: number) => {
-    if (!window.confirm("Remove this dependency?")) return;
+  const handleDelete = async (
+    dependencyId: number
+  ) => {
+    if (
+      !window.confirm(
+        "Remove this dependency?"
+      )
+    ) {
+      return;
+    }
 
     try {
-      await deleteDependency(dependencyId);
+      await deleteDependency(
+        dependencyId
+      );
+
       loadData();
     } catch (error) {
       setErrorMessage(
-        extractErrorMessage(error, "Could not remove the dependency.")
+        extractErrorMessage(
+          error,
+          "Could not remove the dependency."
+        )
       );
     }
   };
 
   return (
     <Box>
-      <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
-        <Typography variant="h6" fontWeight={800}>
-          Task Dependencies
-        </Typography>
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<AddRounded />}
-          onClick={openCreateDialog}
-          disabled={tasks.length < 2}
-        >
-          New Dependency
-        </Button>
+      <Stack
+        direction="row"
+        justifyContent="space-between"
+        alignItems="center"
+        sx={{ mb: 2 }}
+      >
+        <Box>
+          <Typography
+            variant="h6"
+            fontWeight={800}
+          >
+            Task Dependencies
+          </Typography>
+
+          <Typography
+            variant="body2"
+            color="text.secondary"
+          >
+            View task execution order
+            and dependency relationships.
+          </Typography>
+        </Box>
+
+        {canManageDependencies && (
+          <Button
+            variant="contained"
+            size="small"
+            startIcon={<AddRounded />}
+            onClick={openCreateDialog}
+            disabled={tasks.length < 2}
+          >
+            New Dependency
+          </Button>
+        )}
       </Stack>
 
       {errorMessage && (
-        <Alert severity="error" sx={{ mb: 2 }}>
+        <Alert
+          severity="error"
+          sx={{ mb: 2 }}
+        >
           {errorMessage}
         </Alert>
       )}
 
-      {!loading && tasks.length < 2 && (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          You need at least two tasks in this project to create a dependency.
-        </Alert>
-      )}
+      {!loading &&
+        canManageDependencies &&
+        tasks.length < 2 && (
+          <Alert
+            severity="info"
+            sx={{ mb: 2 }}
+          >
+            At least two tasks are required
+            to create a dependency.
+          </Alert>
+        )}
 
       {loading ? (
-        <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            py: 4,
+          }}
+        >
           <CircularProgress size={28} />
         </Box>
       ) : dependencies.length === 0 ? (
-        <Typography color="text.secondary" sx={{ py: 3 }}>
-          No dependencies defined yet.
-        </Typography>
+        <Paper
+          elevation={0}
+          sx={{
+            p: 4,
+            textAlign: "center",
+            border: "1px solid #E6EAF0",
+          }}
+        >
+          <Typography
+            fontWeight={700}
+          >
+            No dependencies defined
+          </Typography>
+
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 0.5 }}
+          >
+            {canManageDependencies
+              ? "Create task dependencies to define the project workflow."
+              : "No task dependencies are available for this project."}
+          </Typography>
+        </Paper>
       ) : (
-        <TableContainer component={Paper} elevation={0} sx={{ border: "1px solid #E6EAF0" }}>
+        <TableContainer
+          component={Paper}
+          elevation={0}
+          sx={{
+            border: "1px solid #E6EAF0",
+          }}
+        >
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>Comes before</TableCell>
+                <TableCell>
+                  Comes before
+                </TableCell>
+
                 <TableCell />
-                <TableCell>Depends on it</TableCell>
-                <TableCell>Type</TableCell>
-                <TableCell align="right">Actions</TableCell>
+
+                <TableCell>
+                  Depends on it
+                </TableCell>
+
+                <TableCell>
+                  Type
+                </TableCell>
+
+                {canManageDependencies && (
+                  <TableCell align="right">
+                    Actions
+                  </TableCell>
+                )}
               </TableRow>
             </TableHead>
+
             <TableBody>
-              {dependencies.map((dependency) => (
-                <TableRow key={dependency.id} hover>
-                  <TableCell>
-                    <Typography fontWeight={700}>
-                      {dependency.sourceTaskName}
-                    </Typography>
-                  </TableCell>
-                  <TableCell>
-                    <ArrowForwardRounded fontSize="small" color="disabled" />
-                  </TableCell>
-                  <TableCell>
-                    <Typography fontWeight={700}>
-                      {dependency.dependentTaskName}
-                    </Typography>
-                  </TableCell>
-                  <TableCell>
-                    {dependency.dependencyType.replaceAll("_", " ")}
-                  </TableCell>
-                  <TableCell align="right">
-                    <IconButton size="small" onClick={() => handleDelete(dependency.id)}>
-                      <DeleteRounded fontSize="small" />
-                    </IconButton>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {dependencies.map(
+                (dependency) => (
+                  <TableRow
+                    key={dependency.id}
+                    hover
+                  >
+                    <TableCell>
+                      <Typography
+                        fontWeight={700}
+                      >
+                        {
+                          dependency.sourceTaskName
+                        }
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell>
+                      <ArrowForwardRounded
+                        fontSize="small"
+                        color="disabled"
+                      />
+                    </TableCell>
+
+                    <TableCell>
+                      <Typography
+                        fontWeight={700}
+                      >
+                        {
+                          dependency.dependentTaskName
+                        }
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell>
+                      {dependency.dependencyType.replaceAll(
+                        "_",
+                        " "
+                      )}
+                    </TableCell>
+
+                    {canManageDependencies && (
+                      <TableCell
+                        align="right"
+                      >
+                        <IconButton
+                          size="small"
+                          color="error"
+                          onClick={() =>
+                            handleDelete(
+                              dependency.id
+                            )
+                          }
+                        >
+                          <DeleteRounded
+                            fontSize="small"
+                          />
+                        </IconButton>
+                      </TableCell>
+                    )}
+                  </TableRow>
+                )
+              )}
             </TableBody>
           </Table>
         </TableContainer>
       )}
 
-      <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle fontWeight={800}>New Dependency</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2.5} sx={{ mt: 1 }}>
-            {formError && <Alert severity="error">{formError}</Alert>}
+      <Dialog
+        open={dialogOpen}
+        onClose={() =>
+          !saving &&
+          setDialogOpen(false)
+        }
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle
+          fontWeight={800}
+        >
+          New Dependency
+        </DialogTitle>
 
-            <Typography variant="body2" color="text.secondary">
-              The dependent task can only start once the source task
-              finishes (finish-to-start).
+        <DialogContent>
+          <Stack
+            spacing={2.5}
+            sx={{ mt: 1 }}
+          >
+            {formError && (
+              <Alert severity="error">
+                {formError}
+              </Alert>
+            )}
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              The dependent task starts
+              after the source task is
+              completed.
             </Typography>
 
             <TextField
               select
-              label="Source task (must finish first)"
+              fullWidth
+              label="Source task"
               value={sourceTaskId}
-              onChange={(e) => setSourceTaskId(Number(e.target.value))}
+              onChange={(event) =>
+                setSourceTaskId(
+                  Number(
+                    event.target.value
+                  )
+                )
+              }
             >
               {tasks.map((task) => (
-                <MenuItem key={task.id} value={task.id}>
+                <MenuItem
+                  key={task.id}
+                  value={task.id}
+                >
                   {task.taskName}
                 </MenuItem>
               ))}
@@ -228,22 +430,52 @@ const DependenciesTab = ({ projectId }: Props) => {
 
             <TextField
               select
-              label="Dependent task (starts after)"
+              fullWidth
+              label="Dependent task"
               value={dependentTaskId}
-              onChange={(e) => setDependentTaskId(Number(e.target.value))}
+              onChange={(event) =>
+                setDependentTaskId(
+                  Number(
+                    event.target.value
+                  )
+                )
+              }
             >
               {tasks.map((task) => (
-                <MenuItem key={task.id} value={task.id}>
+                <MenuItem
+                  key={task.id}
+                  value={task.id}
+                >
                   {task.taskName}
                 </MenuItem>
               ))}
             </TextField>
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ p: 3, pt: 1 }}>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={handleCreate} disabled={saving}>
-            {saving ? "Saving..." : "Create"}
+
+        <DialogActions
+          sx={{
+            p: 3,
+            pt: 1,
+          }}
+        >
+          <Button
+            onClick={() =>
+              setDialogOpen(false)
+            }
+            disabled={saving}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={handleCreate}
+            disabled={saving}
+          >
+            {saving
+              ? "Creating..."
+              : "Create"}
           </Button>
         </DialogActions>
       </Dialog>
