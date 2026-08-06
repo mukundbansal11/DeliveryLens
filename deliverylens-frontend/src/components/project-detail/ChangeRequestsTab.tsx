@@ -392,18 +392,16 @@ const ChangeRequestsTab = ({
     }
   };
 
-  const getSubmittedByText = (
-    changeRequest: ChangeRequest
-  ) => {
-    if (
-      changeRequest
-        .submittedByUserId ===
-      currentUserId
-    ) {
+ const getSubmittedByText = (changeRequest: ChangeRequest) => {
+    if (changeRequest.submittedByUserId === currentUserId) {
       return currentUserName;
     }
 
-    return `User ${changeRequest.submittedByUserId}`;
+    if (changeRequest.submittedByUserId) {
+      return "Project Manager"; 
+    }
+
+    return "Project Manager";
   };
 
   return (

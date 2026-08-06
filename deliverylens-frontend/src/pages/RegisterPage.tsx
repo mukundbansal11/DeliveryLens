@@ -61,6 +61,8 @@ const RegisterPage = () => {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
+const PASSWORD_REGEX = /^\d{8}$/;
+
   const handleRegister = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -72,6 +74,12 @@ const RegisterPage = () => {
     try {
       setErrorMessage("");
       setLoading(true);
+
+      if(!PASSWORD_REGEX.test(password)){
+        setErrorMessage("Password must be 8 digit. ")
+        setLoading(false);
+        return;
+      }
 
       await registerUser({ firstName, lastName, email, password, role });
 
