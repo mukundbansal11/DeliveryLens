@@ -20,16 +20,7 @@ import {
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
 
-/**
- * Fonts used: Fraunces (display/serif), Inter (body), IBM Plex Mono (data/labels).
- * Add this to your public/index.html <head> if not already present:
- *
- * <link rel="preconnect" href="https://fonts.googleapis.com" />
- * <link
- * href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
- * rel="stylesheet"
- * />
- */
+
 
 const tokens = {
   bg: "#FBFBF9",
@@ -131,8 +122,8 @@ const LoginPage = () => {
           backgroundImage: "radial-gradient(at 15% 10%, rgba(255,255,255,0.05) 0%, transparent 55%)",
           position: "relative",
           overflowY: "auto",
-          scrollbarWidth: "none", /* Firefox */
-          "&::-webkit-scrollbar": { display: "none" }, /* Chrome, Safari, Edge */
+          scrollbarWidth: "none", 
+          "&::-webkit-scrollbar": { display: "none" }, 
         }}
       >
         <CornerMark pos="tl" />
@@ -240,22 +231,65 @@ const LoginPage = () => {
           </Box>
 
           {/* Readout row */}
-          <Stack direction="row" sx={{ borderTop: "1px solid rgba(243,246,244,0.14)", pb: 3 }}>
-            {[
-              { val: "<1.2s", label: "risk score refresh" },
-              { val: "6", label: "decoupled services" },
-              { val: "3-hop", label: "dependency tracing" },
-            ].map((r, i) => (
-              <Box key={i} sx={{ flex: 1, pt: 2, borderRight: i < 2 ? "1px solid rgba(243,246,244,0.14)" : "none" }}>
-                <Typography sx={{ fontFamily: tokens.fMono, fontSize: 16.5, fontWeight: 500, color: "#F3F6F4" }}>
-                  {r.val}
-                </Typography>
-                <Typography sx={{ fontFamily: tokens.fMono, fontSize: 10.5, color: "#9FB3AC", mt: 0.5 }}>
-                  {r.label}
-                </Typography>
-              </Box>
-            ))}
-          </Stack>
+          {/* Delivery highlights */}
+<Stack
+  direction="row"
+  sx={{
+    borderTop: "1px solid rgba(243,246,244,0.14)",
+    pb: 3,
+  }}
+>
+  {[
+    {
+      val: "Projects",
+      label: "Track delivery progress",
+    },
+    {
+      val: "Risks",
+      label: "Identify delivery concerns",
+    },
+    {
+      val: "Insights",
+      label: "Support better decisions",
+    },
+  ].map((item, index) => (
+    <Box
+      key={item.val}
+      sx={{
+        flex: 1,
+        pt: 2,
+        pr: 1,
+        borderRight:
+          index < 2
+            ? "1px solid rgba(243,246,244,0.14)"
+            : "none",
+      }}
+    >
+      <Typography
+        sx={{
+          fontFamily: tokens.fMono,
+          fontSize: 14,
+          fontWeight: 500,
+          color: "#F3F6F4",
+        }}
+      >
+        {item.val}
+      </Typography>
+
+      <Typography
+        sx={{
+          fontFamily: tokens.fMono,
+          fontSize: 10,
+          color: "#9FB3AC",
+          mt: 0.5,
+          lineHeight: 1.5,
+        }}
+      >
+        {item.label}
+      </Typography>
+    </Box>
+  ))}
+</Stack>
         </Box>
 
         <Typography sx={{ color: "#7C8D87", fontSize: 12.5, position: "relative", zIndex: 2, mt: "auto", pt: 3, borderTop: "1px solid rgba(243,246,244,0.1)" }}>

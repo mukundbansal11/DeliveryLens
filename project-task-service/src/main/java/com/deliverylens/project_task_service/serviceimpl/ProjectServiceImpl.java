@@ -75,6 +75,9 @@ public class ProjectServiceImpl implements ProjectService {
         project.setProjectManagerId(
                 requestDto.getProjectManagerId()
         );
+        project.setTeamLeadId(
+                requestDto.getTeamLeadId()
+        );
 
         project.setStatus(
                 requestDto.getStatus()

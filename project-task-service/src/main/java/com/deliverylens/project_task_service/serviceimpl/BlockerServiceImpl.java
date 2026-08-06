@@ -19,6 +19,8 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import com.deliverylens.project_task_service.client.NotificationClient;
+import com.deliverylens.project_task_service.dto.CreateNotificationRequestDto;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +29,7 @@ public class BlockerServiceImpl implements BlockerService {
     private final BlockerRepository blockerRepository;
 
     private final TaskRepository taskRepository;
+    private final NotificationClient notificationClient;
 
     private static final Map<BlockerSeverity, Integer> SEVERITY_RANK = Map.of(
             BlockerSeverity.CRITICAL, 0,
@@ -58,6 +61,25 @@ public class BlockerServiceImpl implements BlockerService {
 
         Blocker savedBlocker = blockerRepository.save(blocker);
 
+        CreateNotificationRequestDto
+                teamLeadNotification =
+                new CreateNotificationRequestDto();
+
+        teamLeadNotification.setUserId(
+                task.getProject()
+                        .getTeamLeadId()
+        );
+
+        teamLeadNotification.setMessage(
+                "A "
+                        + savedBlocker.getSeverity()
+                        + " severity blocker has been reported for task: "
+                        + task.getTaskName()
+        );
+
+        notificationClient.createNotification(
+                teamLeadNotification
+        );
         return BlockerMapper.toResponseDto(savedBlocker);
     }
 

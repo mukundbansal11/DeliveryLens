@@ -22,6 +22,11 @@ public class ProjectRequestDto {
     @NotNull(message = "Project manager ID is required")
     private Long projectManagerId;
 
+    @NotNull(
+            message = "Team Lead ID is required"
+    )
+    private Long teamLeadId;
+
     @NotNull(message = "Project status is required")
     private ProjectStatus status;
 

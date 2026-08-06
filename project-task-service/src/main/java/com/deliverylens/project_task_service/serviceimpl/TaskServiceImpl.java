@@ -20,6 +20,7 @@ import com.deliverylens.project_task_service.entity.BlockerStatus;
 import com.deliverylens.project_task_service.client.NotificationClient;
 import com.deliverylens.project_task_service.dto.CreateNotificationRequestDto;
 
+
 @Service
 @RequiredArgsConstructor
 public class TaskServiceImpl implements TaskService {
@@ -48,6 +49,7 @@ public class TaskServiceImpl implements TaskService {
                                         + requestDto.getProjectId()
                         )
                 );
+        validateTaskDates(project, requestDto);
 
         Task task = Task.builder()
                 .taskName(requestDto.getTaskName())
@@ -81,6 +83,24 @@ public class TaskServiceImpl implements TaskService {
 
         notificationClient.createNotification(
                 notificationRequestDto
+        );
+        CreateNotificationRequestDto
+                teamLeadNotification =
+                new CreateNotificationRequestDto();
+
+        teamLeadNotification.setUserId(
+                savedTask
+                        .getProject()
+                        .getTeamLeadId()
+        );
+
+        teamLeadNotification.setMessage(
+                "A new task has been created in your project: "
+                        + savedTask.getTaskName()
+        );
+
+        notificationClient.createNotification(
+                teamLeadNotification
         );
 
         return TaskMapper.toResponseDto(
@@ -149,6 +169,7 @@ public class TaskServiceImpl implements TaskService {
                         )
                 );
 
+
         Project project = projectRepository
                 .findById(requestDto.getProjectId())
                 .orElseThrow(() ->
@@ -157,6 +178,10 @@ public class TaskServiceImpl implements TaskService {
                                         + requestDto.getProjectId()
                         )
                 );
+        validateTaskDates(
+                project,
+                requestDto
+        );
 
         task.setTaskName(
                 requestDto.getTaskName()
@@ -246,5 +271,50 @@ public class TaskServiceImpl implements TaskService {
         }
 
         taskRepository.delete(task);
+    }
+
+    private void validateTaskDates(
+            Project project,
+            TaskRequestDto requestDto
+    ) {
+
+        LocalDate taskStartDate =
+                requestDto.getStartDate();
+
+        LocalDate taskDueDate =
+                requestDto.getDueDate();
+
+        if (
+                taskStartDate.isBefore(
+                        project.getStartDate()
+                )
+        ) {
+
+            throw new IllegalArgumentException(
+                    "Task start date cannot be before the project start date."
+            );
+        }
+
+        if (
+                taskDueDate.isAfter(
+                        project.getPlannedEndDate()
+                )
+        ) {
+
+            throw new IllegalArgumentException(
+                    "Task due date cannot be after the project planned end date."
+            );
+        }
+
+        if (
+                taskDueDate.isBefore(
+                        taskStartDate
+                )
+        ) {
+
+            throw new IllegalArgumentException(
+                    "Task due date cannot be before the task start date."
+            );
+        }
     }
 }

@@ -22,6 +22,8 @@ public class ProjectResponseDto {
 
     private Long projectManagerId;
 
+    private Long teamLeadId;
+
     private ProjectStatus status;
 
     private ProjectPriority priority;

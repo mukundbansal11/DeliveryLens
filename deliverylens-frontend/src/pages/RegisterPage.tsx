@@ -103,7 +103,7 @@ const RegisterPage = () => {
       sx={{
         minHeight: "100vh",
         height: "100vh",
-        overflow: "hidden", // Main page level vertical scrollbar lock
+        overflow: "hidden", 
         display: "grid",
         gridTemplateColumns: { xs: "1fr", md: "0.95fr 1.05fr" },
         backgroundColor: tokens.bg,
@@ -216,22 +216,53 @@ const RegisterPage = () => {
             ))}
           </Stack>
 
-          <Stack direction="row" sx={{ borderTop: "1px solid rgba(243,246,244,0.14)", pb: 3 }}>
-            {[
-              { val: "<1.2s", label: "risk score refresh" },
-              { val: "6", label: "decoupled services" },
-              { val: "3-hop", label: "dependency tracing" },
-            ].map((r, i) => (
-              <Box key={i} sx={{ flex: 1, pt: 2, borderRight: i < 2 ? "1px solid rgba(243,246,244,0.14)" : "none" }}>
-                <Typography sx={{ fontFamily: tokens.fMono, fontSize: 16.5, fontWeight: 500, color: "#F3F6F4" }}>
-                  {r.val}
-                </Typography>
-                <Typography sx={{ fontFamily: tokens.fMono, fontSize: 10.5, color: "#9FB3AC", mt: 0.5 }}>
-                  {r.label}
-                </Typography>
-              </Box>
-            ))}
-          </Stack>
+          <Stack
+  direction="row"
+  sx={{
+    borderTop: "1px solid rgba(243,246,244,0.14)",
+    pb: 3,
+  }}
+>
+  {[
+    { val: "3", label: "project roles" },
+    { val: "6", label: "core services" },
+    { val: "1", label: "shared workspace" },
+  ].map((r, i) => (
+    <Box
+      key={i}
+      sx={{
+        flex: 1,
+        pt: 2,
+        borderRight:
+          i < 2
+            ? "1px solid rgba(243,246,244,0.14)"
+            : "none",
+      }}
+    >
+      <Typography
+        sx={{
+          fontFamily: tokens.fMono,
+          fontSize: 16.5,
+          fontWeight: 500,
+          color: "#F3F6F4",
+        }}
+      >
+        {r.val}
+      </Typography>
+
+      <Typography
+        sx={{
+          fontFamily: tokens.fMono,
+          fontSize: 10.5,
+          color: "#9FB3AC",
+          mt: 0.5,
+        }}
+      >
+        {r.label}
+      </Typography>
+    </Box>
+  ))}
+</Stack>
         </Box>
 
         <Typography sx={{ color: "#7C8D87", fontSize: 12.5, position: "relative", zIndex: 2, mt: "auto", pt: 3, borderTop: "1px solid rgba(243,246,244,0.1)" }}>

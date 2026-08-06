@@ -27,6 +27,9 @@ public class Project {
     @Column(nullable = false)
     private Long projectManagerId;
 
+    @Column(nullable = true)
+    private Long teamLeadId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProjectStatus status;
