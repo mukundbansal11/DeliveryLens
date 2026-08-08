@@ -27,7 +27,6 @@ public class CriticalPathServiceImpl implements CriticalPathService {
     @Override
     public CriticalPathResponseDto calculateCriticalPath(Long projectId) {
 
-        // 1. Fetch Project & Tasks
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new ProjectNotFoundException("Project not found with ID: " + projectId));
 
@@ -45,7 +44,6 @@ public class CriticalPathServiceImpl implements CriticalPathService {
 
         List<TaskDependency> dependencies = taskDependencyRepository.findBySourceTaskProjectId(projectId);
 
-        // 2. Simple maps for tracking
         Map<Long, Task> taskById = new HashMap<>();
         Map<Long, Integer> duration = new HashMap<>();
         Map<Long, List<Long>> parentTasks = new HashMap<>();
@@ -56,7 +54,6 @@ public class CriticalPathServiceImpl implements CriticalPathService {
             parentTasks.put(task.getId(), new ArrayList<>());
         }
 
-        // Fill prerequisites (kaunsa task kiske baad chalega)
         for (TaskDependency dep : dependencies) {
             Long parentId = dep.getSourceTask().getId();
             Long childId = dep.getDependentTask().getId();
@@ -68,7 +65,6 @@ public class CriticalPathServiceImpl implements CriticalPathService {
         Map<Long, Integer> earliestStart = new HashMap<>();
         Map<Long, Integer> earliestFinish = new HashMap<>();
 
-        // 3. Simple Loop: Calculate Start and Finish days
         for (int pass = 0; pass < tasks.size(); pass++) {
             for (Task task : tasks) {
                 Long taskId = task.getId();
@@ -95,16 +91,13 @@ public class CriticalPathServiceImpl implements CriticalPathService {
         List<TaskScheduleDto> taskSchedule = new ArrayList<>();
         List<Long> criticalTaskIds = new ArrayList<>();
 
-        // 4. Calculate Slack and Mark Critical Tasks
         for (Task task : tasks) {
             Long taskId = task.getId();
             int eStart = earliestStart.get(taskId);
             int eFinish = earliestFinish.get(taskId);
 
-            // Basic Slack Logic: Distance to Project Finish
             int slack = projectDurationDays - eFinish;
 
-            // Critical if no buffer left (Slack == 0)
             boolean isCritical = (slack == 0);
 
             if (isCritical) {
