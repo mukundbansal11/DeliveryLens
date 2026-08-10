@@ -145,9 +145,9 @@ const ProjectDetailPage = () => {
       >
         <Stack
           direction="row"
-          alignItems="center"
           spacing={1.5}
           sx={{
+            alignItems: "center",
             mb: 3,
           }}
         >
@@ -308,6 +308,35 @@ const ProjectDetailPage = () => {
     ? `${teamLead.firstName} ${teamLead.lastName}`
     : "Not assigned"}
 </Typography>
+
+<Box sx={{ mb: 1, display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+  <Typography
+    variant="body2"
+    sx={{
+      color: "#374151",
+      fontWeight: 600,
+    }}
+  >
+    🧩 Team Members:
+  </Typography>
+  {users.filter((user) => project?.teamMemberIds?.includes(user.id)).length > 0 ? (
+    users
+      .filter((user) => project?.teamMemberIds?.includes(user.id))
+      .map((m) => (
+        <Chip
+          key={m.id}
+          label={`${m.firstName} ${m.lastName}`}
+          size="small"
+          sx={{ bgcolor: "#F3F4F6", fontWeight: 600, color: "#374151" }}
+        />
+      ))
+  ) : (
+    <Typography variant="caption" color="text.secondary">
+      None assigned
+    </Typography>
+  )}
+</Box>
+
                   <Typography
                     variant="body2"
                     sx={{

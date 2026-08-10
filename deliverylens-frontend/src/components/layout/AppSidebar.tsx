@@ -62,7 +62,15 @@ const AppSidebar = () => {
               </ListItemIcon>
               <ListItemText
                 primary={item.label}
-                primaryTypographyProps={{ fontWeight: selected ? 700 : 500, fontSize: 14, fontFamily: "'Inter', sans-serif" }}
+                slotProps={{
+                  primary: {
+                    sx: {
+                      fontWeight: selected ? 700 : 500,
+                      fontSize: 14,
+                      fontFamily: "'Inter', sans-serif",
+                    },
+                  },
+                }}
               />
             </ListItemButton>
           );

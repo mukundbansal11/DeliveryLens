@@ -26,7 +26,8 @@ public class  JwtService {
 
         return Jwts.builder()
                 .subject(user.getEmail())
-                .claim("role",user.getRole().name())
+                .claim("userId", user.getId())
+                .claim("role", user.getRole().name())
                 .issuedAt(new Date())
                 .expiration(
                         new Date(
@@ -40,6 +41,18 @@ public class  JwtService {
     public String extractEmail(String token){
         return extractAllClaims(token)
                 .getSubject();
+    }
+
+    public Long extractUserId(String token){
+        Object userIdObj = extractAllClaims(token).get("userId");
+        if (userIdObj instanceof Number) {
+            return ((Number) userIdObj).longValue();
+        }
+        return null;
+    }
+
+    public String extractRole(String token){
+        return extractAllClaims(token).get("role", String.class);
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails) {

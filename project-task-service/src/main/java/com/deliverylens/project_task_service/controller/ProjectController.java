@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +24,7 @@ public class ProjectController {
     private final CriticalPathService criticalPathService;
 
     @GetMapping("/{projectId}/critical-path")
+    @PreAuthorize("hasAnyAuthority('PROJECT_MANAGER', 'TEAM_LEAD')")
     public ResponseEntity<CriticalPathResponseDto> getCriticalPath(
             @PathVariable Long projectId
     ) {
@@ -33,6 +35,7 @@ public class ProjectController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('PROJECT_MANAGER')")
     public ResponseEntity<ProjectResponseDto> createProject(
             @Valid @RequestBody ProjectRequestDto requestDto
     ) {
@@ -66,6 +69,7 @@ public class ProjectController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('PROJECT_MANAGER')")
     public ResponseEntity<ProjectResponseDto>
     updateProject(
             @PathVariable Long id,
@@ -82,6 +86,7 @@ public class ProjectController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('PROJECT_MANAGER')")
     public ResponseEntity<Void>
     deleteProject(
             @PathVariable Long id

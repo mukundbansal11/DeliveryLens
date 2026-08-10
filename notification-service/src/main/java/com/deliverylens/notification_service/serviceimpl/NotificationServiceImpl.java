@@ -42,6 +42,7 @@ public class NotificationServiceImpl
     getNotificationsByUserId(
             Long userId
     ) {
+        verifyUserOwnership(userId, "view notifications for another user");
 
         return notificationRepository
                 .findByUserIdOrderByCreatedAtDesc(userId)
@@ -64,6 +65,8 @@ public class NotificationServiceImpl
                                 )
                         );
 
+        verifyUserOwnership(notification.getUserId(), "mark another user's notification as read");
+
         notification.setIsRead(true);
 
         Notification updatedNotification =
@@ -76,9 +79,22 @@ public class NotificationServiceImpl
     public long getUnreadNotificationCount(
             Long userId
     ) {
+        verifyUserOwnership(userId, "access unread notification count for another user");
 
         return notificationRepository
                 .countByUserIdAndIsReadFalse(userId);
+    }
+
+    private void verifyUserOwnership(Long targetUserId, String actionDescription) {
+        org.springframework.security.core.Authentication auth =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof com.deliverylens.notification_service.security.UserPrincipal principal) {
+            if (principal.getUserId() != null && !principal.getUserId().equals(targetUserId)) {
+                throw new org.springframework.security.access.AccessDeniedException(
+                        "You are not authorized to " + actionDescription + "."
+                );
+            }
+        }
     }
 
     private NotificationResponseDto mapToResponse(

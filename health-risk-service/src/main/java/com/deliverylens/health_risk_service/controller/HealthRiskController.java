@@ -4,6 +4,7 @@ import com.deliverylens.health_risk_service.dto.HealthRiskResponseDto;
 import com.deliverylens.health_risk_service.service.HealthRiskService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/health-risks")
 @RequiredArgsConstructor
+@PreAuthorize("hasAnyAuthority('PROJECT_MANAGER', 'TEAM_LEAD')")
 public class HealthRiskController {
 
     private final HealthRiskService healthRiskService;

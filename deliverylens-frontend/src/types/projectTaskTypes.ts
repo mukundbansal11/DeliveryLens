@@ -49,6 +49,7 @@ export interface Project {
 
   projectManagerId: number;
   teamLeadId: number;
+  teamMemberIds?: number[];
 
   status: ProjectStatus;
   priority: ProjectPriority;
@@ -65,8 +66,9 @@ export interface ProjectRequest {
   projectName: string;
   description?: string;
 
-  projectManagerId: number;
+  projectManagerId?: number;
   teamLeadId: number;
+  teamMemberIds?: number[];
 
   status: ProjectStatus;
   priority: ProjectPriority;

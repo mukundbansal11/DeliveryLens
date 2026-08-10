@@ -30,6 +30,7 @@ import {
 } from "@mui/icons-material";
 
 import type {
+  Project,
   Task,
   TaskRequest,
 } from "../../types/projectTaskTypes";
@@ -40,6 +41,7 @@ import {
   getTasksByProjectId,
   updateTask,
 } from "../../services/taskService";
+import { getProjectById } from "../../services/projectService";
 
 import { extractErrorMessage } from "../../api/apiError";
 
@@ -80,7 +82,8 @@ const TasksTab = ({
   const [tasks, setTasks] =
     useState<Task[]>([]);
 
-    const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] =
     useState(true);
 
@@ -127,13 +130,15 @@ const TasksTab = ({
   setErrorMessage("");
 
   try {
-    const [tasksData, usersData] = await Promise.all([
+    const [tasksData, usersData, projectData] = await Promise.all([
       getTasksByProjectId(projectId),
       getAllUsers(),
+      getProjectById(projectId),
     ]);
 
     setTasks(tasksData);
     setUsers(usersData);
+    setProject(projectData);
   } catch (error) {
     setErrorMessage(
       extractErrorMessage(
@@ -722,16 +727,19 @@ const TasksTab = ({
   required
 >
   {users
-    .filter(
-      (user) =>
-        user.role === "TEAM_MEMBER"
-    )
+    .filter((user) => {
+      if (user.role !== "TEAM_MEMBER") return false;
+      if (project?.teamMemberIds && project.teamMemberIds.length > 0) {
+        return project.teamMemberIds.includes(user.id);
+      }
+      return true;
+    })
     .map((user) => (
       <MenuItem
         key={user.id}
         value={user.id}
       >
-        {user.firstName} {user.lastName}
+        {user.firstName} {user.lastName} ({user.email})
       </MenuItem>
     ))}
 </TextField>

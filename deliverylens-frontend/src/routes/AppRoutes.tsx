@@ -76,6 +76,14 @@ const AppRoutes = () => {
 />
 
           <Route
+            path="/health-risk"
+            element={
+              <AppLayout>
+                <HealthRiskPage />
+              </AppLayout>
+            }
+          />
+          <Route
             path="/health-risks"
             element={
               <AppLayout>

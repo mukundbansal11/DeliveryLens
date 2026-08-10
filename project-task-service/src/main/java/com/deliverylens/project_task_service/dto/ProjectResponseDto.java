@@ -6,6 +6,7 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
@@ -23,6 +24,8 @@ public class ProjectResponseDto {
     private Long projectManagerId;
 
     private Long teamLeadId;
+
+    private List<Long> teamMemberIds;
 
     private ProjectStatus status;
 

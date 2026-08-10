@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import java.time.LocalDate;
+import java.util.List;
 
 @Getter
 @Setter
@@ -19,13 +20,12 @@ public class ProjectRequestDto {
 
     private String description;
 
-    @NotNull(message = "Project manager ID is required")
     private Long projectManagerId;
 
-    @NotNull(
-            message = "Team Lead ID is required"
-    )
+    @NotNull(message = "Team Lead ID is required")
     private Long teamLeadId;
+
+    private List<Long> teamMemberIds;
 
     @NotNull(message = "Project status is required")
     private ProjectStatus status;

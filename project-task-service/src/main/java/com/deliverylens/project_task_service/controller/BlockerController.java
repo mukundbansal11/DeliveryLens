@@ -51,7 +51,7 @@ public class BlockerController {
         );
     }
 
-    @GetMapping("/api/projects/{projectId}/blockers")
+    @GetMapping({"/api/projects/{projectId}/blockers", "/api/blockers/project/{projectId}"})
     public ResponseEntity<List<BlockerResponseDto>> getBlockersByProjectId(
             @PathVariable Long projectId
     ) {

@@ -35,6 +35,8 @@ public class TaskServiceImpl implements TaskService {
 
     private final NotificationClient notificationClient;
 
+    private final com.deliverylens.project_task_service.repository.ProjectMemberRepository projectMemberRepository;
+
 
     @Override
     public TaskResponseDto createTask(
@@ -49,6 +51,7 @@ public class TaskServiceImpl implements TaskService {
                                         + requestDto.getProjectId()
                         )
                 );
+        validateAssigneeProjectMember(project, requestDto.getAssigneeId());
         validateTaskDates(project, requestDto);
 
         Task task = Task.builder()
@@ -121,6 +124,30 @@ public class TaskServiceImpl implements TaskService {
     public List<TaskResponseDto> getTasksByProjectId(
             Long projectId
     ) {
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new ProjectNotFoundException("Project not found with ID: " + projectId));
+
+        org.springframework.security.core.Authentication auth =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof com.deliverylens.project_task_service.security.UserPrincipal principal) {
+            String role = principal.getRole();
+            Long userId = principal.getUserId();
+            if ("PROJECT_MANAGER".equalsIgnoreCase(role)) {
+                if (!userId.equals(project.getProjectManagerId())) {
+                    throw new org.springframework.security.access.AccessDeniedException("Access denied: You are not authorized to view tasks for this project.");
+                }
+            } else if ("TEAM_LEAD".equalsIgnoreCase(role)) {
+                if (project.getTeamLeadId() == null || !userId.equals(project.getTeamLeadId())) {
+                    throw new org.springframework.security.access.AccessDeniedException("Access denied: You are not authorized to view tasks for this project.");
+                }
+            } else if ("TEAM_MEMBER".equalsIgnoreCase(role)) {
+                boolean isMember = projectMemberRepository.existsByProjectIdAndUserId(projectId, userId);
+                boolean isAssigned = taskRepository.existsByProjectIdAndAssigneeId(projectId, userId);
+                if (!isMember && !isAssigned) {
+                    throw new org.springframework.security.access.AccessDeniedException("Access denied: You are not assigned to this project team.");
+                }
+            }
+        }
 
         return taskRepository.findByProjectId(projectId)
                 .stream()
@@ -169,6 +196,23 @@ public class TaskServiceImpl implements TaskService {
                         )
                 );
 
+        org.springframework.security.core.Authentication auth =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof com.deliverylens.project_task_service.security.UserPrincipal principal) {
+            if ("TEAM_MEMBER".equalsIgnoreCase(principal.getRole())) {
+                if (principal.getUserId() != null && !task.getAssigneeId().equals(principal.getUserId())) {
+                    throw new org.springframework.security.access.AccessDeniedException("You are only authorized to update tasks assigned to yourself.");
+                }
+                if (!task.getTaskName().equals(requestDto.getTaskName()) ||
+                    !task.getAssigneeId().equals(requestDto.getAssigneeId()) ||
+                    task.getPriority() != requestDto.getPriority() ||
+                    (task.getStartDate() != null && !task.getStartDate().equals(requestDto.getStartDate())) ||
+                    (task.getDueDate() != null && !task.getDueDate().equals(requestDto.getDueDate()))) {
+                    throw new org.springframework.security.access.AccessDeniedException("TEAM_MEMBER is only authorized to update task status and progress percentage.");
+                }
+            }
+        }
+
 
         Project project = projectRepository
                 .findById(requestDto.getProjectId())
@@ -178,6 +222,7 @@ public class TaskServiceImpl implements TaskService {
                                         + requestDto.getProjectId()
                         )
                 );
+        validateAssigneeProjectMember(project, requestDto.getAssigneeId());
         validateTaskDates(
                 project,
                 requestDto
@@ -315,6 +360,16 @@ public class TaskServiceImpl implements TaskService {
             throw new IllegalArgumentException(
                     "Task due date cannot be before the task start date."
             );
+        }
+    }
+
+    private void validateAssigneeProjectMember(Project project, Long assigneeId) {
+        if (assigneeId != null && assigneeId > 0) {
+            boolean isMember = projectMemberRepository.existsByProjectIdAndUserId(project.getId(), assigneeId);
+            boolean isTaskAssignee = taskRepository.existsByProjectIdAndAssigneeId(project.getId(), assigneeId);
+            if (!isMember && !isTaskAssignee) {
+                throw new org.springframework.security.access.AccessDeniedException("Task assignee must be an assigned member of this project team.");
+            }
         }
     }
 }

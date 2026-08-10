@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -52,6 +53,7 @@ public class ChangeRequestController {
     }
 
     @PutMapping("/{changeRequestId}/assess")
+    @PreAuthorize("hasAnyAuthority('PROJECT_MANAGER', 'TEAM_LEAD')")
     public ResponseEntity<ChangeRequestResponseDto> assessChangeRequest(
             @PathVariable Long changeRequestId,
             @Valid @RequestBody AssessChangeRequestDto requestDto
@@ -65,6 +67,7 @@ public class ChangeRequestController {
     }
 
     @PutMapping("/{changeRequestId}/decision")
+    @PreAuthorize("hasAuthority('PROJECT_MANAGER')")
     public ResponseEntity<ChangeRequestResponseDto> decideChangeRequest(
             @PathVariable Long changeRequestId,
             @Valid @RequestBody ChangeRequestDecisionDto requestDto

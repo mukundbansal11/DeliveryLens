@@ -13,9 +13,13 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
+  FormHelperText,
   Grid,
   IconButton,
+  InputLabel,
   MenuItem,
+  Select,
   Stack,
   TextField,
   Typography,
@@ -41,10 +45,7 @@ import {
 } from "../services/projectService";
 
 import { getAllUsers } from "../services/userService";
-
-import type {
-  UserResponse,
-} from "../services/authService";
+import type { UserResponse } from "../services/authService";
 
 import {
   extractErrorMessage,
@@ -57,6 +58,7 @@ import {
 
 import {
   getLoggedInUserRole,
+  getLoggedInUser,
 } from "../utils/roleUtils";
 
 const emptyForm: ProjectRequest = {
@@ -64,6 +66,7 @@ const emptyForm: ProjectRequest = {
   description: "",
   projectManagerId: 0,
   teamLeadId: 0,
+  teamMemberIds: [],
   status: "PLANNED",
   priority: "MEDIUM",
   startDate: "",
@@ -98,6 +101,11 @@ const ProjectsPage = () => {
   const [
     teamLeads,
     setTeamLeads,
+  ] = useState<UserResponse[]>([]);
+
+  const [
+    teamMembers,
+    setTeamMembers,
   ] = useState<UserResponse[]>([]);
 
   const [
@@ -174,12 +182,23 @@ const ProjectsPage = () => {
               "TEAM_LEAD"
           );
 
+        const members =
+          users.filter(
+            (user) =>
+              user.role ===
+              "TEAM_MEMBER"
+          );
+
         setProjectManagers(
           managers
         );
 
         setTeamLeads(
           leads
+        );
+
+        setTeamMembers(
+          members
         );
       } catch (error) {
         setFormError(
@@ -195,9 +214,11 @@ const ProjectsPage = () => {
 
   const openCreateDialog =
     async () => {
-      setForm(
-        emptyForm
-      );
+      const currentUser = getLoggedInUser();
+      setForm({
+        ...emptyForm,
+        projectManagerId: currentUser?.id || 0,
+      });
 
       setFormError("");
 
@@ -328,17 +349,18 @@ const ProjectsPage = () => {
       >
         <Stack
           direction="row"
-          alignItems="center"
-          justifyContent="space-between"
           sx={{
-            mb:
-              4,
+            alignItems: "center",
+            justifyContent: "space-between",
+            mb: 4,
           }}
         >
           <Stack
             direction="row"
-            alignItems="center"
             spacing={1.5}
+            sx={{
+              alignItems: "center",
+            }}
           >
             <IconButton
               onClick={() =>
@@ -517,8 +539,10 @@ const ProjectsPage = () => {
             }}
           >
             <Stack
-              alignItems="center"
               spacing={1.5}
+              sx={{
+                alignItems: "center",
+              }}
             >
               <FolderOpenRounded
                 sx={{
@@ -531,8 +555,8 @@ const ProjectsPage = () => {
               />
 
               <Typography
-                fontWeight={700}
                 sx={{
+                  fontWeight: 700,
                   color:
                     "#15171B",
 
@@ -639,10 +663,10 @@ const ProjectsPage = () => {
                       >
                         <Stack
                           direction="row"
-                          justifyContent="space-between"
-                          alignItems="flex-start"
                           spacing={1}
                           sx={{
+                            justifyContent: "space-between",
+                            alignItems: "flex-start",
                             mb:
                               1.5,
                           }}
@@ -729,9 +753,9 @@ const ProjectsPage = () => {
 
                         <Stack
                           direction="row"
-                          justifyContent="space-between"
-                          alignItems="center"
                           sx={{
+                            justifyContent: "space-between",
+                            alignItems: "center",
                             pt:
                               1.5,
 
@@ -813,13 +837,15 @@ const ProjectsPage = () => {
         }
         fullWidth
         maxWidth="sm"
-        PaperProps={{
-          sx: {
-            borderRadius:
-              3,
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius:
+                3,
 
-            p:
-              1,
+              p:
+                1,
+            },
           },
         }}
       >
@@ -1006,31 +1032,52 @@ const ProjectsPage = () => {
                 Select Team Lead
               </MenuItem>
 
-              {teamLeads.map(
-                (lead) => (
-                  <MenuItem
-                    key={
-                      lead.id
-                    }
-                    value={
-                      lead.id
-                    }
-                  >
-                    {
-                      lead.firstName
-                    }{" "}
-                    {
-                      lead.lastName
-                    }{" "}
-                    (
-                    {
-                      lead.email
-                    }
-                    )
-                  </MenuItem>
-                )
-              )}
+              {teamLeads.map((lead) => (
+                <MenuItem key={lead.id} value={lead.id}>
+                  {lead.firstName} {lead.lastName} ({lead.email})
+                </MenuItem>
+              ))}
             </TextField>
+
+            <FormControl fullWidth disabled={loadingUsers}>
+              <InputLabel id="team-members-label">Team Members</InputLabel>
+              <Select
+                labelId="team-members-label"
+                multiple
+                value={form.teamMemberIds || []}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setForm({
+                    ...form,
+                    teamMemberIds: typeof value === 'string' ? value.split(',').map(Number) : value as number[],
+                  });
+                }}
+                label="Team Members"
+                renderValue={(selected) => (
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                    {(selected as number[]).map((id) => {
+                      const member = teamMembers.find((m) => m.id === id);
+                      return (
+                        <Chip
+                          key={id}
+                          label={member ? `${member.firstName} ${member.lastName}` : `User #${id}`}
+                          size="small"
+                        />
+                      );
+                    })}
+                  </Box>
+                )}
+              >
+                {teamMembers.map((member) => (
+                  <MenuItem key={member.id} value={member.id}>
+                    {member.firstName} {member.lastName} ({member.email})
+                  </MenuItem>
+                ))}
+              </Select>
+              <FormHelperText>
+                {loadingUsers ? "Loading Team Members..." : "Select team members for this project"}
+              </FormHelperText>
+            </FormControl>
 
             {!loadingUsers &&
               projectManagers.length ===
